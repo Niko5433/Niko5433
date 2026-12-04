@@ -9,6 +9,10 @@
 - **A natural-language agent for Home Assistant:** Claude picks the tool, Python runs it against a real house, and anything risky waits for a "yes". Covered by automated tests, evals and CI.
 - **My own agent system:** scheduled agents for a morning briefing, email drafts and the smart home.
 
+<p align="center">
+  <img src="./agent-demo.svg" alt="Demo: the agent proposes a heating change and waits for a yes" width="640" />
+</p>
+
 ### Stack
 Python · JavaScript / TypeScript · Claude API (tool use) · Home Assistant · GitHub Actions
 
