@@ -4,8 +4,6 @@
   <img src="./typing.svg" alt="I build AI agents and automations" width="600" />
 </p>
 
-Based in Varna, Bulgaria.
-
 ### What I work on
 - **AI automations for businesses (InstaSmart):** custom workflows that take repetitive work off a team's plate.
 - **A natural-language agent for Home Assistant:** Claude picks the tool, Python runs it against a real house, and anything risky waits for a "yes". Covered by automated tests, evals and CI.
