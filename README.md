@@ -14,10 +14,10 @@
 </p>
 
 ### Stack
-Python · JavaScript / TypeScript · Claude API (tool use) · Home Assistant · GitHub Actions
+Python · Java · JavaScript / TypeScript · Claude API (tool use) · Home Assistant · GitHub Actions
 
 ### Background
-Java (SoftUni) and 5 years as a subject-matter expert in a tech support team.
+Java at SoftUni (through OOP) and 5 years as a subject-matter expert in a tech support team.
 
 ### Work with me
 - Home Assistant + AI assistant setup: [Fiverr](https://www.fiverr.com/instasmart23)
