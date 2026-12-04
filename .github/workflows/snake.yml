@@ -1,0 +1,91 @@
+name: Contribution snake
+
+# Draws the contribution calendar as an animated snake, in a light and a dark
+# SVG, and publishes both to the `output` branch. The README loads them from there.
+#
+# Two jobs on purpose:
+#   generate  runs the third-party action with a token that cannot write anything
+#   publish   holds the write token and runs no third-party code
+
+on:
+  schedule:
+    - cron: "23 4 * * *" # daily at 04:23 UTC
+  workflow_dispatch:
+
+# No access by default. Each job asks only for what it needs.
+permissions: {}
+
+concurrency:
+  group: contribution-snake
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    name: Generate the SVGs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Draw the snake
+        # Pinned to the commit behind v3.5.0. Bump only after reading the new code.
+        uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3.5.0
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/snake-light.svg?palette=github-light&color_snake=#0969da
+            dist/snake-dark.svg?palette=github-dark&color_snake=#4493f8
+
+      - name: Hand the files to the publish job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: snake
+          path: |
+            dist/snake-light.svg
+            dist/snake-dark.svg
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish to the output branch
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch the files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: snake
+          path: incoming
+
+      - name: Check the files and push them
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+
+          # The files come from third-party code, so treat them as untrusted:
+          # copy only the two expected names into a clean folder, and only if
+          # each is a plain file that looks like a complete SVG without scripts.
+          mkdir site
+          for f in snake-light.svg snake-dark.svg; do
+            src="incoming/$f"
+            if [ -L "$src" ] || [ ! -f "$src" ]; then fail "$f is missing or not a plain file"; fi
+            head -c 300 "$src" | grep -q '<svg' || fail "$f does not start like an SVG"
+            tail -c 50 "$src" | grep -q '</svg>' || fail "$f looks cut off"
+            if grep -qiE '<script|<foreignObject|javascript:' "$src"; then fail "$f has active content"; fi
+            install -m 0644 "$src" "site/$f"
+          done
+
+          # One fresh commit each run, so the branch never grows a history.
+          cd site
+          git init --quiet --initial-branch=output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add snake-light.svg snake-dark.svg
+          git commit --quiet --message "Update contribution snake"
+          git push --force --quiet \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            HEAD:refs/heads/output
