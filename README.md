@@ -26,3 +26,11 @@ Java at SoftUni (through OOP) and 5 years as a subject-matter expert in a tech s
 - [LinkedIn](https://linkedin.com/in/nikola-nikolov-374186141)
 
 I speak Bulgarian, German and English.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Niko5433/Niko5433/output/snake-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Niko5433/Niko5433/output/snake-light.svg">
+    <img src="https://raw.githubusercontent.com/Niko5433/Niko5433/output/snake-light.svg" alt="My GitHub contribution calendar for the last year, with an animated snake moving across it.">
+  </picture>
+</p>
