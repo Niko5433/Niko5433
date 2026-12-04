@@ -76,7 +76,14 @@ jobs:
             head -c 300 "$src" | grep -q '<svg' || fail "$f does not start like an SVG"
             tail -c 50 "$src" | grep -q '</svg>' || fail "$f looks cut off"
             if grep -qiE '<script|<foreignObject|javascript:' "$src"; then fail "$f has active content"; fi
-            install -m 0644 "$src" "site/$f"
+            # snk ships no reduced-motion rule and loops forever. Add the rule, so
+            # people who ask for less motion get the still calendar, and let the
+            # snake run 3 times and then rest, like the agent trace above it.
+            # To loop forever, remove the second -e line.
+            sed -e 's|</style>|@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>|' \
+                -e 's| infinite\([;}]\)| 3\1|g' \
+                "$src" > "site/$f"
+            grep -q 'prefers-reduced-motion:reduce' "site/$f" || fail "$f did not take the reduced-motion rule"
           done
 
           # One fresh commit each run, so the branch never grows a history.
